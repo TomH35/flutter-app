@@ -1,30 +1,30 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter_application_1/main.dart';
+import 'package:favorite_places/providers/user_places.dart';
+import 'package:favorite_places/screens/places.dart';
+
+// Náhrada bez databázy – v testoch nie je dostupný SQLite plugin.
+class _EmptyPlacesNotifier extends UserPlacesNotifier {
+  @override
+  Future<void> loadPlaces() async {}
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('shows empty places list', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          userPlacesProvider.overrideWith(_EmptyPlacesNotifier.new),
+        ],
+        child: const MaterialApp(home: PlacesScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Your Places'), findsOneWidget);
+    expect(find.text('No places added yet.'), findsOneWidget);
+    expect(find.byIcon(Icons.add), findsOneWidget);
   });
 }
